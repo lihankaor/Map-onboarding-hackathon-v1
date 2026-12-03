@@ -13,6 +13,8 @@
     "dev": "concurrently -k -n api,web -c blue,green \"tsx watch apps/api/src/server.ts\" \"npm run dev -w @map/web\"",
     "start": "tsx apps/api/src/server.ts",
     "build:web": "npm run build -w @map/web",
+    "backup": "tsx apps/api/src/db/backupCli.ts backup",
+    "restore": "tsx apps/api/src/db/backupCli.ts restore",
     "seed": "tsx apps/api/src/db/seedCli.ts",
     "test": "vitest run",
     "test:scenarios": "vitest run tests/scenarios",

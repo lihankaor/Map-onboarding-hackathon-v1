@@ -121,7 +121,7 @@ monEnsure = () => {}; /* backend tự quét */
 /* Mockup khai báo stChip hai lần nên nhãn trạng thái hồ sơ bị trống: gộp cả hai */
 const stChip0 = stChip; stChip = (s) => (ST[s] ? '<span class="chip ' + ST[s][1] + '">' + ST[s][0] + '</span>' : stChip0(s));
 ACT.otpOk = () => { const v = [...document.querySelectorAll('#modal [data-otp]')].map((x) => x.value).join(''); if (!/^\d{6}$/.test(v)) { toast('Nhập đủ 6 chữ số OTP.'); return; } LAST_OTP = v; const cb = OTP_CB; OTP_CB = null; modal(null); if (cb) cb(); };
-ACT.reset = () => modal('<div class="hd"><h2>Làm lại từ đầu?</h2>' + closeBtn + '</div><p style="margin:0">Xóa toàn bộ hồ sơ, merchant và yêu cầu đã tạo trong bản trải nghiệm trên máy chủ này, <b>của mọi người đang dùng chung</b>, quay về dữ liệu mẫu ban đầu.</p><div class="acts"><button class="btn2" data-act="closeModal">Hủy</button><button class="btn3" data-act="resetOk">Xóa và làm lại</button></div>');
+ACT.reset = () => modal('<div class="hd"><h2>Làm lại từ đầu?</h2>' + closeBtn + '</div><p style="margin:0">Xóa toàn bộ hồ sơ, merchant và yêu cầu đã tạo trong bản trải nghiệm trên máy chủ này, <b>của mọi người đang dùng chung</b>, quay về dữ liệu mẫu ban đầu. Máy chủ tự sao lưu trước khi xóa.</p><div class="acts"><button class="btn2" data-act="closeModal">Hủy</button><button class="btn3" data-act="resetOk">Xóa và làm lại</button></div>');
 ACT.resetOk = async () => { try { await api('POST', '/api/ui/demo/reset', {}); localStorage.removeItem(LKEY); location.reload(); } catch (e) { toast(e.message); } };
 
 /* ---------- MA: đăng nhập, đăng ký, quên mật khẩu ---------- */

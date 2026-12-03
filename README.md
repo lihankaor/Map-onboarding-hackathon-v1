@@ -10,7 +10,7 @@ Cần Node 22.
 npm install
 npm run app            # build giao diện rồi chạy backend: http://localhost:3000
 npm run dev            # phát triển: API tsx watch (cổng 3000) + Vite HMR http://localhost:5173 (proxy /api)
-npm test               # 69 test backend: unit, API, kịch bản TC-01 đến TC-25
+npm test               # 70 test backend: unit, API, kịch bản TC-01 đến TC-25
 npm run test:scenarios # chỉ kịch bản TC
 npm run test:e2e       # 11 luồng trên trình duyệt (Playwright), xem mục Kiểm thử trình duyệt
 npm run typecheck      # backend và giao diện
@@ -23,6 +23,15 @@ Biến môi trường: `PORT`, `MAP_DB` (mặc định `data/map-demo.db`; `data
 Chạy lại từ đầu: nút Làm lại từ đầu trên giao diện, hoặc dừng server rồi xóa `data/map-demo.db*`, backend tự nạp dữ liệu mẫu khi DB trống.
 
 `npm run test:e2e` cần Playwright cài ngoài dự án (`npm i -g playwright && npx playwright install chromium`), không nằm trong dependencies. `SHOTS=thu-muc` lưu ảnh màn hình từng bước.
+
+## Sao lưu dữ liệu (SQLite)
+
+Nút Làm lại từ đầu tự sao lưu vào `data/backups/` trước khi xóa (sao lưu lỗi thì không xóa). Giữ 20 bản mới nhất.
+
+```bash
+npm run backup                                  # sao lưu ngay, không cần dừng server
+npm run restore -- data/backups/<tên file>.db   # dừng server trước; dữ liệu hiện tại được sao lưu trước khi thay
+```
 
 ## Giao diện (apps/web)
 

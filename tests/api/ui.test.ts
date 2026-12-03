@@ -1,4 +1,10 @@
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import Database from 'better-sqlite3';
 import { describe, expect, it } from 'vitest';
+import { buildApp } from '../../apps/api/src/app.js';
+import { backupDb } from '../../apps/api/src/db/backup.js';
 import { setup, type Ctx } from '../helpers.js';
 
 const demo = () => setup({ config: { demo: true } });
@@ -66,5 +72,24 @@ describe('Giao diện theo mockup', () => {
     expect((await c.call('POST', '/api/ui/demo/reset', undefined, {})).status).toBe(200);
     expect((await state(c, 'ksv.hn', 'MM')).reqs.find((r: any) => r.code === 'YC2602').status).toBe('cho');
     expect(() => c.deps.db.prepare('DELETE FROM audit_log').run()).toThrow();
+  });
+});
+
+describe('Sao lưu SQLite', () => {
+  it('Làm lại từ đầu sao lưu dữ liệu trước khi xóa; giữ 20 bản', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'map-bk-'));
+    const { app, deps } = buildApp({ dbPath: join(dir, 'x.db'), config: { demo: true } });
+    deps.db.prepare("UPDATE applications SET rm_note = 'dấu riêng' WHERE code = 'HS2501'").run();
+    expect((await app.inject({ method: 'POST', url: '/api/ui/demo/reset', headers: { 'content-type': 'application/json' }, payload: '{}' })).statusCode).toBe(200);
+    const note = (db: Database.Database) => (db.prepare("SELECT rm_note AS n FROM applications WHERE code = 'HS2501'").get() as any).n;
+    expect(note(deps.db)).toBeNull();
+    const [f] = readdirSync(join(dir, 'backups'));
+    const b = new Database(join(dir, 'backups', f), { readonly: true });
+    expect(note(b)).toBe('dấu riêng');
+    b.close();
+    for (let i = 0; i < 22; i++) backupDb(deps.db, 'thu', new Date(Date.UTC(2030, 0, 1, 0, 0, i)));
+    expect(readdirSync(join(dir, 'backups'))).toHaveLength(20);
+    deps.db.close();
+    rmSync(dir, { recursive: true, force: true });
   });
 });

@@ -331,7 +331,7 @@ export function buildApp(o: BuildOptions = {}) {
       return { token: signToken(d, ROLE_USER[b.role], 'STAFF') };
     });
     /** Nút Làm lại từ đầu. */
-    app.post('/api/ui/demo/reset', async () => { resetDemo(d); return { ok: true }; });
+    app.post('/api/ui/demo/reset', async () => { const f = resetDemo(d); if (f) app.log.info(`Đã sao lưu trước khi làm lại: ${f}`); return { ok: true }; });
     /** Xem phía khách hàng từ MM, vào MA sau liên kết eFast. */
     app.post('/api/ui/demo/customer', async (req) => {
       const b = z.object({ phone: z.string().regex(/^0\d{9}$/) }).parse(req.body);
